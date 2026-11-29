@@ -1,0 +1,12 @@
+# logical-name   ubuntu                 fedora                         debian
+# "-" means not needed on that distro.
+git              git                    git                            git
+curl             curl                   curl                           curl
+jq               jq                     jq                             jq
+socat            socat                  socat                          socat
+netcat           netcat-openbsd         nmap-ncat                      netcat-openbsd
+iproute          iproute2               iproute                        iproute2
+python3          python3                python3                        python3
+python3-venv     python3-venv           -                              python3-venv
+python3-pip      python3-pip            python3-pip                    python3-pip
+tmux             tmux                   tmux                           tmux

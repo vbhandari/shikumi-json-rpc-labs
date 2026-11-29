@@ -1,0 +1,9 @@
+# Lab venv ~/.venvs/shikumi-sdk (Modules 4, 5, 8, 9, 10). Create it with: bin/shikumi-venv sdk
+# Pinned on purpose: the labs assert what these exact versions put on the wire.
+mcp==2.3.0
+a2a-sdk[http-server]==1.3.1
+httpx==0.29.0
+uvicorn==0.55.0
+starlette==1.10.0
+pydantic==2.14.4
+jsonschema==4.26.0

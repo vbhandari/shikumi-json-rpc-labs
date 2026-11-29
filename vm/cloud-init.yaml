@@ -1,0 +1,9 @@
+#cloud-config
+# Multipass: multipass launch 26.04 --name shikumi-rpc --cpus 2 --memory 4G --disk 15G \
+#            --cloud-init vm/cloud-init.yaml
+package_update: true
+packages:
+  - git
+runcmd:
+  - [runuser, -u, ubuntu, --, git, clone, "https://github.com/vbhandari/shikumi-json-rpc-labs.git", /home/ubuntu/shikumi-json-rpc-labs]
+  - [bash, /home/ubuntu/shikumi-json-rpc-labs/vm/provision.sh, --clone, ubuntu]

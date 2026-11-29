@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""wiretap: log a stdio JSON-RPC conversation without changing it.
+
+Put it between a client and the server command it launches:
+
+    wiretap --log wire.log -- python3 server.py
+
+Everything the client writes goes to the server's stdin, and everything the
+server writes to stdout goes back to the client, byte for byte. Each line is
+also appended to the log with a direction arrow:
+
+    --> client to server      <-- server to client      !!  not valid JSON
+
+The server's stderr is passed through unchanged (and logged as "err").
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+import threading
+import time
+
+LOCK = threading.Lock()
+
+
+def log_line(log, arrow, raw: bytes, start: float) -> None:
+    text = raw.decode("utf-8", errors="replace").rstrip("\r\n")
+    mark = arrow
+    if arrow in ("-->", "<--") and text.strip():
+        try:
+            json.loads(text)
+        except ValueError:
+            mark = "!! " + arrow
+    with LOCK:
+        log.write(f"{time.monotonic() - start:8.3f} {mark} {text}\n")
+        log.flush()
+
+
+def pump(src, dst, log, arrow, start, close_dst=True) -> None:
+    for raw in iter(src.readline, b""):
+        log_line(log, arrow, raw, start)
+        try:
+            dst.write(raw)
+            dst.flush()
+        except (BrokenPipeError, ValueError):
+            break
+    if close_dst:
+        try:
+            dst.close()
+        except (BrokenPipeError, ValueError):
+            pass
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--log", default="wire.log", help="log file to append to (default: wire.log)")
+    ap.add_argument("command", nargs=argparse.REMAINDER, help="-- server command and arguments")
+    args = ap.parse_args()
+    cmd = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not cmd:
+        ap.error("give the server command after --")
+
+    start = time.monotonic()
+    with open(args.log, "a", encoding="utf-8") as log:
+        log_line(log, "##", f"wiretap: {' '.join(cmd)}".encode(), start)
+        child = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        threads = [
+            threading.Thread(target=pump, args=(sys.stdin.buffer, child.stdin, log, "-->", start), daemon=True),
+            threading.Thread(target=pump, args=(child.stdout, sys.stdout.buffer, log, "<--", start, False)),
+            threading.Thread(target=pump, args=(child.stderr, sys.stderr.buffer, log, "err", start, False)),
+        ]
+        for t in threads:
+            t.start()
+        rc = child.wait()
+        for t in threads[1:]:
+            t.join()
+        log_line(log, "##", f"wiretap: server exited {rc}".encode(), start)
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

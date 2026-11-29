@@ -1,0 +1,17 @@
+{
+  "lsp": {
+    "framing": "content-length",
+    "dialect": "lsp",
+    "wire": "Content-Length: 72\r\nContent-Type: application/vscode-jsonrpc; charset=utf-8\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"name\":\"caf\u00e9\"}}Content-Length: 52\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"initialized\",\"params\":{}}"
+  },
+  "acp": {
+    "framing": "ndjson",
+    "dialect": "acp",
+    "wire": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"session/new\",\"params\":{\"cwd\":\"/workspace\"}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"sessionId\":\"session-1\"}}\n"
+  },
+  "codex": {
+    "framing": "ndjson",
+    "dialect": "codex",
+    "wire": "{\"id\":3,\"method\":\"thread/start\",\"params\":{}}\n{\"id\":3,\"result\":{\"thread\":{\"id\":\"thread-1\"}}}\n"
+  }
+}

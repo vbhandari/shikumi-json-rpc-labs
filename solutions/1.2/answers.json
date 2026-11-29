@@ -1,0 +1,8 @@
+{
+  "parse": {"code": -32700, "id": null},
+  "invalid_request": {"code": -32600, "id": null},
+  "method_not_found": {"code": -32601, "id": 2},
+  "invalid_params": {"code": -32602, "id": 3},
+  "application_error": {"code": -32001, "id": "job-4"},
+  "batch_response_count": 2
+}

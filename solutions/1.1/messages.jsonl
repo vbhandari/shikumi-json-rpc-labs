@@ -1,0 +1,4 @@
+{"jsonrpc":"2.0","method":"subtract","params":[42,23],"id":0}
+{"jsonrpc":"2.0","method":"telemetry/seen","params":{"item":"sensor-7"}}
+{"jsonrpc":"2.0","result":19,"id":"subtract-1"}
+{"jsonrpc":"2.0","error":{"code":-32601,"message":"Method not found"},"id":null}

@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Source slide exports, the deck generator and instructor-only course materials (private, not for the repo)
+_source/
+tools/
+course/
+*.pptx

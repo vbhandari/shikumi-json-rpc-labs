@@ -1,0 +1,6 @@
+[
+  {"kind": "request", "respond": true, "response_id": 0},
+  {"kind": "notification", "respond": false, "response_id": null},
+  {"kind": "success", "respond": false, "response_id": null},
+  {"kind": "error", "respond": false, "response_id": null}
+]

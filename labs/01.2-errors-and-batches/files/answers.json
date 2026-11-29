@@ -1,0 +1,8 @@
+{
+  "parse": {"code": "TODO", "id": null},
+  "invalid_request": {"code": "TODO", "id": null},
+  "method_not_found": {"code": "TODO", "id": 2},
+  "invalid_params": {"code": "TODO", "id": 3},
+  "application_error": {"code": "TODO", "id": "job-4"},
+  "batch_response_count": "TODO"
+}

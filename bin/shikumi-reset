@@ -1,0 +1,75 @@
+#!/bin/bash
+# Remove only the listed course lab directories after explicit confirmation.
+set -euo pipefail
+# shellcheck source=bin/lib.sh
+. "$(dirname "$(readlink -f "$0")")/lib.sh"
+
+case "${1:-}" in
+  ""|--venvs) ;;
+  *) say "usage: shikumi-reset [--venvs]"; exit 2 ;;
+esac
+
+repo="$(realpath -m -- "$SHIKUMI_REPO")"
+home="$(realpath -m -- "$HOME")"
+lab_root="$(realpath -m -- "$LAB_HOME")"
+targets=()
+
+safe_root() {
+  local root="$1"
+  [[ "$root" != / && "$root" != "$home" && "$root" != "$repo" ]] || return 1
+  [[ "$root/" != "$repo/"* && "$repo/" != "$root/"* ]] || return 1
+}
+
+add_target() {
+  local root="$1" name="$2" candidate="$1/$2" resolved
+  if [[ -L "$candidate" ]]; then
+    say "Refusing to remove a symbolic link: $candidate" >&2
+    exit 1
+  fi
+  [[ -e "$candidate" ]] || return 0
+  resolved="$(realpath -m -- "$candidate")"
+  if [[ ! -d "$resolved" || "$(dirname "$resolved")" != "$root" ]]; then
+    say "Refusing unsafe target: $candidate" >&2
+    exit 1
+  fi
+  targets+=("$resolved")
+}
+
+if ! safe_root "$lab_root"; then
+  say "Refusing unsafe LAB_HOME: $lab_root" >&2
+  exit 1
+fi
+
+for d in "$SHIKUMI_REPO"/labs/*; do
+  [[ -d "$d" ]] || continue
+  name="${d##*/}"
+  prefix="${name%%-*}"
+  if [[ "$prefix" =~ ^([0-9][0-9])\.([0-9]+)$ ]]; then
+    major=$((10#${BASH_REMATCH[1]}))
+    add_target "$lab_root" "$major.${BASH_REMATCH[2]}"
+  fi
+done
+
+if [[ "${1:-}" == "--venvs" ]]; then
+  venv_root="$(realpath -m -- "$VENV_HOME")"
+  if ! safe_root "$venv_root"; then
+    say "Refusing unsafe VENV_HOME: $venv_root" >&2
+    exit 1
+  fi
+  add_target "$venv_root" shikumi-sdk
+  add_target "$venv_root" shikumi-fw
+fi
+
+if [[ ${#targets[@]} -eq 0 ]]; then
+  say "No course directories found."
+  exit 0
+fi
+say "Stop any servers you started manually before resetting."
+say "The following directories and their contents will be removed:"
+printf '  %s\n' "${targets[@]}"
+read -r -p "Remove these directories? [y/N] " answer
+[[ "$answer" == [yY] ]] || exit 0
+for target in "${targets[@]}"; do
+  rm -rf -- "$target"
+done
+say "Selected course directories removed. Other files were kept."

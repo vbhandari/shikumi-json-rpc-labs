@@ -1,0 +1,8 @@
+# Lab venv ~/.venvs/shikumi-fw (Lab 7.1). Create it with: bin/shikumi-venv fw
+# langchain-mcp-adapters 0.3.2 requires mcp>=1.24,<2, so this venv runs an mcp 1.x
+# client against the course's mcp 2.x server: a live cross-era test.
+langchain-mcp-adapters==0.3.2
+mcp==1.30.0
+pydantic-ai-slim[mcp]==2.77.0
+fastmcp-slim==3.4.11
+langchain-core==1.8.5

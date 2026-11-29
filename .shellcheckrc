@@ -1,0 +1,2 @@
+# Single quotes around JSON and code meant for another program are intentional in these labs.
+disable=SC2016

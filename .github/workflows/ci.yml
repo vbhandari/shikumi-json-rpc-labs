@@ -1,0 +1,66 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# ubuntu-26.04 matches the course VM.
+jobs:
+  shell:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck yamllint
+      # bin/wiretap is Python, not shell.
+      - name: shellcheck
+        run: |
+          mapfile -t files < <(git ls-files '*.sh' bin/ | grep -vx 'bin/wiretap')
+          shellcheck -x "${files[@]}"
+      - name: bash -n
+        run: for f in $(git ls-files '*.sh' bin/ | grep -vx 'bin/wiretap'); do bash -n "$f"; done
+      - name: yamllint
+        run: yamllint .github vm/cloud-init.yaml
+
+  python:
+    runs-on: ubuntu-26.04
+    strategy:
+      matrix:
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m py_compile bin/wiretap $(git ls-files '*.py')
+      - run: python -W error::ResourceWarning -m unittest discover -s tests -v
+
+  # Runs every lab's check.sh against solutions/ (SHIKUMI_SOLUTIONS=1).
+  labs:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y jq socat netcat-openbsd python3-venv
+      - run: bin/shikumi-venv sdk
+      - run: bin/shikumi-venv fw
+      - run: bin/shikumi-check env
+      - run: SHIKUMI_SOLUTIONS=1 bin/shikumi-check all
+
+  links:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Relative links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress './**/*.md'
+      # Fails on real breakage (404, DNS, TLS). Rate limits (429) get retries.
+      - name: External links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --max-retries 4 --retry-wait-time 10 --timeout 30
+            --accept '200..=299,429'
+            --exclude 'localhost|127\.0\.0\.1|VM_IP'
+            './**/*.md'

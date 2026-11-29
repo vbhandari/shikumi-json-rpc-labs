@@ -1,0 +1,24 @@
+#!/bin/bash
+# shikumi-venv sdk   create ~/.venvs/shikumi-sdk from requirements/sdk.txt (mcp 2.x, a2a-sdk)
+# shikumi-venv fw    create ~/.venvs/shikumi-fw from requirements/frameworks.txt (LangChain, PydanticAI)
+# Two venvs because langchain-mcp-adapters still pins mcp 1.x (Lab 7.1 uses that on purpose).
+# Rerunning is safe: pip only installs what changed.
+set -euo pipefail
+# shellcheck source=bin/lib.sh
+. "$(dirname "$(readlink -f "$0")")/lib.sh"
+
+make_venv() {
+  local dir="$1" req="$2"
+  mkdir -p "$VENV_HOME"
+  [[ -x "$dir/bin/python" ]] || python3 -m venv "$dir"
+  "$dir/bin/python" -m pip install --quiet --upgrade pip
+  "$dir/bin/python" -m pip install --quiet -r "$req"
+  say "Ready: $dir"
+  "$dir/bin/python" -m pip list --format=freeze | grep -Ei '^(mcp|a2a-sdk|langchain-mcp-adapters|pydantic-ai-slim)=='
+}
+
+case "${1:-}" in
+  sdk) make_venv "$SDK_VENV" "$SHIKUMI_REPO/requirements/sdk.txt" ;;
+  fw)  make_venv "$FW_VENV" "$SHIKUMI_REPO/requirements/frameworks.txt" ;;
+  *)   say "usage: shikumi-venv sdk|fw"; exit 2 ;;
+esac

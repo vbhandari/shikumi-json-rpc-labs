@@ -1,0 +1,66 @@
+#!/bin/bash
+# shikumi-check env       describe this machine and list missing tools
+# shikumi-check lab ID    run one lab's check.sh (for example: shikumi-check lab 4.1)
+# shikumi-check all       run every lab's check.sh in order
+set -uo pipefail
+export PYTHONDONTWRITEBYTECODE=1
+# shellcheck source=bin/lib.sh
+. "$(dirname "$(readlink -f "$0")")/lib.sh"
+
+REQUIRED=(git curl jq socat python3 nc ss)
+PLANNED_LABS=(0.1 1.1 1.2 2.1 2.2 3.1 3.2 4.1 4.2 4.3 5.1 5.2 6.1 7.1 8.1 8.2 9.1 9.2 10.1 10.2)
+
+py_ok() {
+  python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'
+}
+
+venv_report() {
+  local name="$1" dir="$2" pkgs="$3"
+  if [[ -x "$dir/bin/python" ]]; then
+    say "venv $name      $dir"
+    "$dir/bin/python" -m pip list --format=freeze 2>/dev/null | grep -Ei "^($pkgs)==" | sed 's/^/                /'
+  else
+    say "venv $name      missing (run bin/shikumi-venv $name)"
+  fi
+}
+
+env_report() {
+  # shellcheck source=/dev/null
+  say "Distro          $(. /etc/os-release && echo "$PRETTY_NAME")"
+  say "Kernel          $(uname -r) ($(uname -m))"
+  say "Python          $(python3 --version 2>&1)"
+  venv_report sdk "$SDK_VENV" 'mcp|a2a-sdk|httpx|uvicorn'
+  venv_report fw "$FW_VENV" 'mcp|langchain-mcp-adapters|pydantic-ai-slim'
+  say ""
+  say "Required tools:"
+  need_cmd "${REQUIRED[@]}"
+  check "python3 is 3.12 or newer" py_ok
+  check "python3 has venv" python3 -c 'import venv, ensurepip'
+  finish
+}
+
+case "${1:-env}" in
+  env) env_report ;;
+  lab)
+    id="${2:?usage: shikumi-check lab ID}"
+    [[ "$id" == *.* ]] || { say "lab ID looks like 4.1"; exit 2; }
+    dir="$(lab_dir "$id")" || { say "no lab $id"; exit 2; }
+    exec "$dir/check.sh"
+    ;;
+  all)
+    fails=0
+    for id in "${PLANNED_LABS[@]}"; do
+      if ! lab_dir "$id" >/dev/null; then
+        say "Missing planned lab: $id"
+        fails=$((fails + 1))
+      fi
+    done
+    for d in "$SHIKUMI_REPO"/labs/*/; do
+      "$d/check.sh" || fails=$((fails + 1))
+      say ""
+    done
+    say "Labs with failures: $fails"
+    [[ $fails -eq 0 ]]
+    ;;
+  *) say "usage: shikumi-check [env | lab ID | all]"; exit 2 ;;
+esac

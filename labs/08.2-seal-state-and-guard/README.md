@@ -44,7 +44,7 @@ teaching implementation, not a replacement for the SDK codec.
 ## Step 2: Guard loopback requests
 
 Implement `guard_request(host, origin, port)`. A valid port is an integer
-from 1 to 65535. Allow only exact `127.0.0.1:<port>` or
+from 1 to 65535; raise `ValueError` for any other port (for example `0`). Allow only exact `127.0.0.1:<port>` or
 `localhost:<port>` Host values, case-insensitively; return 421 otherwise.
 If Origin is present, allow only the corresponding exact `http://` loopback
 origins and return 403 otherwise. Missing Origin is allowed for non-browser

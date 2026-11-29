@@ -15,18 +15,20 @@
 
    The `send` callback represents your transport. `request` returns an ID
    and a `concurrent.futures.Future`; `receive` resolves the matching
-   future and returns `False` for an unknown ID.
+   future and returns `True` for a known ID and `False` for an unknown ID.
 2. Make two calls, then deliver their responses in reverse order. Each
    future must receive its own result.
 3. Implement `peer.wait(id, future, timeout=...)`; on timeout it must discard
-   the ID and notify the remote peer.
+   the ID, notify the remote peer, and raise `TimeoutError`.
 4. Map an error response to `RemoteError`, exposing `code` and optional
    `data`, and ignore unknown or late response IDs safely.
 5. On cancellation, remove the pending call, fail its future with
    `concurrent.futures.CancelledError`, and send a notification whose params
-   contain the ID. `$/cancelRequest` is a convention used here; JSON-RPC
+   contain the ID. `cancel()` returns `True` when it cancels a pending call
+   and `False` for an unknown ID. `$/cancelRequest` is a convention used here; JSON-RPC
    2.0 itself does not define cancellation.
-6. On EOF, fail every pending future and reject new calls. Expose
+6. On EOF, fail every pending future with `ConnectionError` or `EOFError`
+   and reject new calls: after `close()`, `request()` raises `ConnectionError`. Expose
    `pending_count` for inspection.
 7. Try out-of-order replies:
 

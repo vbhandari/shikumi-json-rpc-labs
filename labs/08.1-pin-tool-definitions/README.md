@@ -42,6 +42,8 @@ and no non-finite numbers. Return `{name: sha256_hex_digest}`.
 
 Implement `compare_pins(tools, pins)`, returning sorted `added`, `removed`,
 and `changed` name lists. Compare digests with `hmac.compare_digest`.
+Each pin must be a 64-character lowercase hex digest; any other value
+raises `ValueError`.
 Treat any difference as a reason to block or explicitly approve a change.
 In a real system, obtain pins through a trusted channel and protect their
 storage: hashing an untrusted definition does not authenticate its source.

@@ -44,7 +44,8 @@ if [[ -n $CLONE_USER ]]; then
     runuser -u "$CLONE_USER" -- git clone "$REPO_URL" "$home/$REPO_NAME"
   fi
   runuser -u "$CLONE_USER" -- mkdir -p "$home/labs"
-  # The venvs need the network (PyPI); a failure here is not fatal, Lab 0.1 retries it.
+  # The venvs need the network (PyPI); a failure here is not fatal, but Lab 0.1
+  # does not retry it — run bin/shikumi-venv sdk|fw yourself later.
   for v in sdk fw; do
     runuser -u "$CLONE_USER" -- env HOME="$home" "$home/$REPO_NAME/bin/shikumi-venv" "$v" ||
       echo "note: venv $v not built; run ~/$REPO_NAME/bin/shikumi-venv $v later"

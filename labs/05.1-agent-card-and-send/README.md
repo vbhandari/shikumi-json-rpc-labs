@@ -47,6 +47,7 @@ curl -sS http://127.0.0.1:8315/ \
   -H 'Content-Type: application/json' -H 'A2A-Version: 1.0' \
   -d '{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"role":"ROLE_USER","messageId":"manual-1","parts":[{"text":"Plan a trip to Kyoto"}]}}}' \
   | tee send.json | jq .
+jq -e '.result.task.id' send.json >/dev/null || { echo "SendMessage failed; inspect send.json" >&2; exit 1; }
 TASK_ID="$(jq -r '.result.task.id' send.json)"
 curl -sS http://127.0.0.1:8315/ \
   -H 'Content-Type: application/json' -H 'A2A-Version: 1.0' \

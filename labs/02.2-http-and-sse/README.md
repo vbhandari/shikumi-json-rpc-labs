@@ -18,7 +18,7 @@ This lab uses a deliberately small teaching profile, not a universal JSON-RPC-ov
    Bind only to 127.0.0.1. Accept an absent Origin or exactly
    `http://127.0.0.1:<port>` or `http://localhost:<port>`; return 403 for
    other Origins. `/rpc` echoes `params.value` in a JSON-RPC result with the
-   same ID. A valid notification returns HTTP 202 with no body. `/events`
+   same ID, as the object `{"value": <params.value>}` — the result is that object, not the bare value. A valid notification returns HTTP 202 with no body. `/events`
    returns the same result as an SSE `event: message` / `data:` frame.
    Return appropriate JSON-RPC errors for malformed requests, and 404 for
    unknown paths. Use a bounded body size. The supplied `main` prints the

@@ -48,7 +48,8 @@ reject a different value. Preserve IDs and distinguish notifications (no
 `id`) from requests (an `id`, even when it is `null`). Require a nonempty
 string method for requests, object/array `params` if supplied, and no
 `result` or `error` on a request. Responses need an `id` and exactly one of
-`result` or `error`. Accept string, number, or null IDs, but not booleans.
+`result` or `error`. Accept string, number, or null IDs, but not booleans. Reject non-finite
+numbers (`NaN`, `Infinity`) as IDs.
 Reject unknown dialects. This is a deliberately bounded teaching adapter,
 not a full implementation of any of the three protocols.
 

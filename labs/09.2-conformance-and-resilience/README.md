@@ -46,7 +46,10 @@ Implement `retry_read(operation, method, *, sleep, jitter, max_attempts)`.
 Allow only `method == "GetTask"`; a `SendMessage` retry can duplicate work.
 Make at most 1–5 attempts (default 3). Retry `httpx` timeouts/network errors
 and HTTP 429, 502, 503 or 504. Do **not** retry other HTTP errors or an
-envelope containing a JSON-RPC `error`; surface them.
+envelope containing a JSON-RPC `error`; surface them as: a JSON-RPC error
+envelope raises `RuntimeError`; a missing `result`, or a method other than
+`GetTask`, raises `ValueError`; a non-retryable HTTP error is re-raised as its
+original `httpx.HTTPStatusError`.
 
 After each retryable failure except the last, sleep for
 `min(1.0, 0.1 * 2**attempt * jitter())` seconds, starting at attempt 0.
@@ -68,7 +71,8 @@ check that subsequent task, status and artifact events refer to the same ID.
 Return `{"task_id": ..., "state": ...}` only for a terminal state
 (`COMPLETED`, `FAILED`, `CANCELED`, or `REJECTED`). If the stream ends
 earlier, raise `IncompleteStreamError(task_id)`. Report RPC errors or
-malformed/mismatched events instead of declaring success.
+malformed/mismatched events instead of declaring success: raise `ValueError`
+when a later event refers to a different task ID than the first event's.
 
 Implement `recover_task(client, base_url, events)`: on a complete stream,
 return the task ID/state and `source: "stream"`; on

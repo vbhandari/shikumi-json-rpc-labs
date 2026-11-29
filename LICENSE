@@ -1,16 +1,10 @@
 Copyright (c) 2026 Vinay Bhandari and Shikumi Labs. All rights reserved.
 
-This repository and all of its contents (lab instructions, source code,
-scripts, reference solutions, VM provisioning files and
-other configuration files) are proprietary and are provided solely for
-use by learners enrolled in the Shikumi Labs JSON-RPC for Agentic Systems
-course, on their own lab machines, while taking the course.
+This repository and all of its contents (lab instructions, source code, scripts, reference solutions, VM provisioning files and other configuration files) are proprietary to Vinay Bhandari and Shikumi Labs.
 
-No license is granted to copy, modify, merge, publish, distribute,
-sublicense or sell any part of this repository, in whole or in part,
-except with the prior written permission of the copyright holders.
-Viewing the repository or cloning it to follow the course is not a grant
-of any other rights.
+Permission is granted to anyone to clone this repository and use its contents for learning, free of charge, on their own machines.
+
+No other rights are granted: you may not modify, merge, publish, distribute, sublicense or sell any part of this repository, in whole or in part, or use it for commercial purposes, except with the prior written permission of the copyright holders. You may not remove or alter any copyright notices.
 
 This is not an open-source license.
 

@@ -6,7 +6,7 @@ This repository holds the lab files and step-by-step instructions for the Shikum
 
 ## What you need (VM prerequisites)
 
-- **One VM per learner:** Ubuntu 26.04 LTS (64-bit, amd64 or arm64). Fedora and Debian work through the same provisioning script but are untested.
+- **One VM per learner:** Ubuntu 26.04 LTS (64-bit, amd64 or arm64). Fedora and Debian are covered by the same provisioning script but are untested, and Fedora is not expected to pass `bin/shikumi-check env` as written: its package map omits `python3-venv`, which the check requires.
 - **Resources:** 2 vCPU, 4 GB RAM, 15 GB disk, outbound HTTPS (PyPI), SSH access from the host.
 - **A host tool to make the VM:** [Multipass](https://canonical.com/multipass) or [Vagrant](https://developer.hashicorp.com/vagrant). Lab 0.1 walks through both.
 - **Python 3.12 or newer** (Ubuntu 26.04 ships it). Modules 1 to 3 use only the standard library. From Module 4 on, the labs use two pinned virtual environments that `bin/shikumi-venv` builds (see [`requirements/`](requirements/)).
@@ -20,7 +20,7 @@ cd shikumi-json-rpc-labs
 ./vm/multipass.sh            # or: cd vm && vagrant up
 ```
 
-cloud-init (Multipass) or `provision.sh` (Vagrant) installs the course packages, clones the repo again, from GitHub, to `~/shikumi-json-rpc-labs` inside the VM, and builds both venvs. Then, inside the VM (`multipass shell shikumi-rpc` or `vagrant ssh`):
+cloud-init (Multipass) or `provision.sh` (Vagrant) installs the course packages, puts the repo at `~/shikumi-json-rpc-labs` inside the VM — cloud-init clones it, and `provision.sh --clone` updates that clone (or clones it if it is missing) — and builds both venvs. Then, inside the VM (`multipass shell shikumi-rpc` or `vagrant ssh`):
 
 ```bash
 ~/shikumi-json-rpc-labs/bin/shikumi-check env
@@ -35,8 +35,9 @@ To get updates later: `git -C ~/shikumi-json-rpc-labs pull`.
   - `check.sh` verifies your result without changing anything, and exits 0 or 1. Run it as `bin/shikumi-check lab <lab>`, for example `bin/shikumi-check lab 4.1`.
   - `cleanup.sh` explains how to stop any server you started and keeps your work. It is safe to run twice.
 - Starter files have `TODO` markers. Finished versions are in [`solutions/`](solutions/): try the lab first, then compare.
-- `bin/shikumi-check all` also reports any missing lab from the 20-lab course index before running the available checks.
+- `bin/shikumi-check all` runs every lab's `check.sh` in order and reports any missing lab from the 20-lab course index. It is for a completed course run: labs you have not started yet count as failures, so use `bin/shikumi-check lab <lab>` for one lab at a time while you are working through the course.
 - Run the labs in order. Module 3 builds a JSON-RPC dispatcher and peer that illustrate patterns used later, and Module 10 builds on Modules 4 and 5.
+- The default work and venv locations can be overridden: set `LAB_HOME` (default `~/labs`) and `VENV_HOME` (default `~/.venvs`) before running the lab scripts.
 - `bin/wiretap` sits between a client and a stdio server and logs every line in both directions. Lab 2.1 introduces it; later labs use it whenever you need to see the wire.
 - Every lab server listens on 127.0.0.1 only. Nothing in this repo is a real secret.
 - After stopping your own servers, `bin/shikumi-reset` lists the course lab directories and asks before removing them. Other files in `~/labs` are kept; `--venvs` also selects the two course venvs.

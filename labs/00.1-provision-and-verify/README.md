@@ -35,7 +35,9 @@ Install Multipass or Vagrant on your host. Do not run these labs on a production
    ```
 
    Edit `vm-report.json` to record the actual Python major/minor version and
-   architecture. The distro value for this course is `"Ubuntu 26.04"`.
+   architecture. Type the distro value exactly as `"distro": "Ubuntu 26.04"` —
+   with a capital U. The command above prints lowercase `ubuntu 26.04`, which
+   the checker rejects.
 
 4. Run this lab's check:
 

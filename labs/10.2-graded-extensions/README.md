@@ -51,7 +51,10 @@ and artifact update must match both. Collect artifact text. For each event,
 call `await ctx.report_progress(...)` with an increasing count and a short
 event label. return `TripResult` only on `TASK_STATE_COMPLETED`; raise for an
 RPC error, a failed/canceled/rejected task, an incomplete frame or a stream
-that ends before completion. For expected downstream failures use the SDK's
+that ends before completion. The error message for a stream that ends before
+completion must contain the words `before task completion` — the reference
+solution raises `ToolError("A2A stream ended before task completion")`.
+For expected downstream failures use the SDK's
 `ToolError` so the MCP caller receives a useful error message. Do not equate
 an HTTP stream closing with task completion.
 

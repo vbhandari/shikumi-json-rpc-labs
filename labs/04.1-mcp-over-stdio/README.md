@@ -51,7 +51,9 @@ Paste this single line into the running server:
 
 Find `supportedVersions` and `resultType` in the reply. A modern call carries
 the version and capabilities in `params._meta`; this is not the legacy
-`initialize` handshake.
+`initialize` handshake. Note that `server/discover` is the pinned MCP SDK
+2.3.0's 2026-era discovery method, not the public MCP specification's
+`initialize` — do not carry it into real MCP work.
 
 ## Step 2: List and call tools
 

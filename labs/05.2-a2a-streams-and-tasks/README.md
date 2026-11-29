@@ -28,7 +28,7 @@ Implement `read_sse_events(response)` in `task_client.py`. Iterate over
 `response.iter_lines()`. Accumulate `data:` fields until a blank line ends a
 frame, joining multiple data lines with newlines; decode each complete frame
 as JSON and return the resulting list. Ignore comments (`:`) and other SSE
-fields. Report a stream that ends with an unfinished data frame rather than
+fields. Raise `ValueError` if a stream ends with an unfinished data frame, rather than
 silently treating it as complete.
 
 Implement `stream_trip(client, base_url, destination)`: send a JSON-RPC

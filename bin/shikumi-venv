@@ -3,6 +3,9 @@
 # shikumi-venv fw    create ~/.venvs/shikumi-fw from requirements/frameworks.txt (LangChain, PydanticAI)
 # Two venvs because langchain-mcp-adapters still pins mcp 1.x (Lab 7.1 uses that on purpose).
 # Rerunning is safe: pip only installs what changed.
+# If a venv is broken (its python exists but pip fails), rerunning will not
+# repair it: remove it first (rm -rf ~/.venvs/shikumi-sdk, or ~/.venvs/shikumi-fw)
+# and run bin/shikumi-venv sdk (or fw) again.
 set -euo pipefail
 # shellcheck source=bin/lib.sh
 . "$(dirname "$(readlink -f "$0")")/lib.sh"
